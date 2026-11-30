@@ -12,11 +12,21 @@
       { "name": "health",              "objects": [ { "ROUTE": "/health" } ] },
       { "name": "description",         "objects": [ { "ROUTE": "/description" } ] },
       { "name": "shellsAny",           "objects": [ { "ROUTE": "/lookup/shells/*" } ] },
-      { "name": "shellsByAssetLink",   "objects": [ { "ROUTE": "/lookup/shellsByAssetLink" } ] }
+      { "name": "shellsByAssetLink",   "objects": [ { "ROUTE": "/lookup/shellsByAssetLink" } ] },
+      { "name": "dataScopedShell",     "objects": [ { "ROUTE": "/lookup/shells/dXJuOmJhc3l4Oml0OnMxLXByb29m" } ] }
     ],
 
     "DEFFORMULAS": [
       { "name": "always_true", "formula": { "$boolean": true } },
+
+      { "name": "viewer_and_viewer_owned_asset_link",
+        "formula": {
+          "$and": [
+            { "$eq": [ { "$attribute": { "CLAIM": "role" } }, { "$strVal": "viewer" } ] },
+            { "$eq": [ { "$field": "$bd#specificAssetIds[].name" }, { "$strVal": "viewer-owned" } ] }
+          ]
+        }
+      },
 
       { "name": "role_at_least_viewer",
         "formula": {
@@ -130,7 +140,8 @@
       { "USEACL": "read_only_member",   "USEOBJECTS": ["shellsAny"],         "USEFORMULA": "role_ge_viewer_and_clear_ge_3" },
       { "USEACL": "create_only_member", "USEOBJECTS": ["shellsAny"],         "USEFORMULA": "role_ge_editor_and_clear_ge_5" },
       { "USEACL": "delete_only_member", "USEOBJECTS": ["shellsAny"],         "USEFORMULA": "admin_and_clear_ge_8" },
-      { "USEACL": "read_only_member",   "USEOBJECTS": ["shellsByAssetLink"], "USEFORMULA": "role_ge_editor_and_clear_ge_6" }
+      { "USEACL": "read_only_member",   "USEOBJECTS": ["shellsByAssetLink"], "USEFORMULA": "role_ge_editor_and_clear_ge_6" },
+      { "USEACL": "create_only_member", "USEOBJECTS": ["dataScopedShell"],   "USEFORMULA": "viewer_and_viewer_owned_asset_link" }
     ]
   }
 }

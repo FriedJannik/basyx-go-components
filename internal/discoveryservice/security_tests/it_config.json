@@ -125,5 +125,44 @@
     "method": "POST",
     "endpoint": "{{BASYX_IT_API_URL}}/lookup/shellsByAssetLink",
     "expectedStatus": 200
+  },
+  {
+    "context": "Data-scoped write - admin creates entry outside viewer scope",
+    "token": { "user": "adminuser", "password": "admin" },
+    "method": "POST",
+    "endpoint": "{{BASYX_IT_API_URL}}/lookup/shells/dXJuOmJhc3l4Oml0OnMxLXByb29m",
+    "data": "postBody/admin_owned_specificAssetIds.json",
+    "expectedStatus": 201
+  },
+  {
+    "context": "Data-scoped write - viewer cannot replace entry outside its formula",
+    "token": { "user": "vieweruser", "password": "admin" },
+    "method": "POST",
+    "endpoint": "{{BASYX_IT_API_URL}}/lookup/shells/dXJuOmJhc3l4Oml0OnMxLXByb29m",
+    "data": "postBody/viewer_injected_specificAssetIds.json",
+    "expectedStatus": 403
+  },
+  {
+    "context": "Data-scoped write - entry keeps admin links after denied replace",
+    "token": { "user": "adminuser", "password": "admin" },
+    "method": "GET",
+    "endpoint": "{{BASYX_IT_API_URL}}/lookup/shells/dXJuOmJhc3l4Oml0OnMxLXByb29m",
+    "shouldMatch": "expected/admin_owned_specificAssetIds.json",
+    "expectedStatus": 200
+  },
+  {
+    "context": "Data-scoped write - viewer cannot delete entry outside its formula",
+    "token": { "user": "vieweruser", "password": "admin" },
+    "method": "DELETE",
+    "endpoint": "{{BASYX_IT_API_URL}}/lookup/shells/dXJuOmJhc3l4Oml0OnMxLXByb29m",
+    "expectedStatus": 403
+  },
+  {
+    "context": "Data-scoped write - entry still exists after denied delete",
+    "token": { "user": "adminuser", "password": "admin" },
+    "method": "GET",
+    "endpoint": "{{BASYX_IT_API_URL}}/lookup/shells/dXJuOmJhc3l4Oml0OnMxLXByb29m",
+    "shouldMatch": "expected/admin_owned_specificAssetIds.json",
+    "expectedStatus": 200
   }
 ]
